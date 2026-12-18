@@ -1,0 +1,10 @@
+# 비교용 단일 단계 Dockerfile (python:3.14 기반, 학번 20223169)
+FROM python:3.14
+RUN apt-get update && apt-get install -y --no-install-recommends nodejs npm && rm -rf /var/lib/apt/lists/*
+WORKDIR /usr/local/app
+COPY . .
+RUN cd client && npm ci && npm run build && mkdir -p ../backend/src/static && cp -r dist/* ../backend/src/static/
+RUN pip install --no-cache-dir -r backend/requirements.txt
+WORKDIR /usr/local/app/backend
+EXPOSE 3000
+CMD ["uvicorn", "src.main:app", "--host", "0.0.0.0", "--port", "3000"]
